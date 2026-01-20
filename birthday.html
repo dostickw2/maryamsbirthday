@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>С Днем Рождения!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Marck+Script&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #0d0d0d;
+            --envelope-color: #2c2c2c;
+            --accent: #ff4d6d;
+        }
+
+        body {
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: var(--bg-color);
+            overflow: hidden;
+            font-family: 'Marck Script', cursive;
+            touch-action: manipulation;
+            /* Улучшает отклик на нажатия на телефоне */
+        }
+
+        .container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100vh;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            cursor: pointer;
+            z-index: 2;
+            transform: scale(0.9);
+            /* Чуть меньше для мобильных */
+        }
+
+        .envelope {
+            position: relative;
+            width: 280px;
+            height: 180px;
+            background: var(--envelope-color);
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+        }
+
+        .envelope-label {
+            position: absolute;
+            top: 110px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #888;
+            font-size: 16px;
+            z-index: 5;
+            white-space: nowrap;
+        }
+
+        .envelope::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            z-index: 4;
+            border-top: 95px solid #3d3d3d;
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            transform-origin: top;
+            transition: transform 0.6s ease;
+        }
+
+        .envelope::after {
+            content: "";
+            position: absolute;
+            z-index: 3;
+            border-top: 95px solid transparent;
+            border-left: 140px solid #252525;
+            border-right: 140px solid #252525;
+            border-bottom: 95px solid #252525;
+            bottom: 0;
+            border-radius: 0 0 10px 10px;
+        }
+
+        /* Листок - Адаптивный */
+        .letter {
+            position: absolute;
+            bottom: 5px;
+            left: 10px;
+            width: 260px;
+            height: 160px;
+            background: #fffafa;
+            z-index: 1;
+            transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 20px;
+            box-sizing: border-box;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            color: #222;
+            opacity: 0.1;
+            overflow-y: auto;
+            /* Прокрутка, если текст не влезет */
+        }
+
+        .open .envelope::before {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+
+        .open .envelope-label {
+            opacity: 0;
+        }
+
+        .open .letter {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(1);
+            width: 90%;
+            max-width: 400px;
+            height: 70vh;
+            /* Высота под экран телефона */
+            z-index: 10;
+            opacity: 1;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
+            padding: 30px 20px;
+        }
+
+        .message-text {
+            font-size: 20px;
+            line-height: 1.4;
+            text-align: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 1s 1s;
+        }
+
+        .open .message-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        #final-banner {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 36px;
+            /* Чуть меньше для мобильных */
+            color: var(--accent);
+            font-family: 'Caveat', cursive;
+            font-weight: bold;
+            opacity: 0;
+            text-align: center;
+            width: 90%;
+            z-index: 20;
+            text-shadow: 0 0 20px rgba(255, 77, 109, 0.8);
+        }
+
+        .fade-out {
+            opacity: 0 !important;
+            transition: 1.2s;
+        }
+
+        .fade-in {
+            opacity: 1 !important;
+            transition: 2s;
+        }
+
+        #yt-player {
+            position: absolute;
+            width: 0;
+            height: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="envelope-wrapper" id="wrapper" onclick="openEnvelope()">
+            <div class="envelope-label">Нажми на меня</div>
+            <div class="envelope">
+                <div class="letter" id="letter">
+                    <div class="message-text">
+                        С днем рождения! Да, этот вариант поздравления я немного украл,
+                        но это не делает мои слова менее искренними.<br><br>
+                        Я от всей души желаю тебе всего самого наилучшего. Пусть в жизни у тебя
+                        всё получается именно так, как ты задумываешь. И также я очень желаю тебе,
+                        чтобы ты выигрывала все олимпиады, в которых участвуешь! <br><br>
+                        Пусть каждый твой шаг ведет к успеху, а на пути никогда не встречается
+                        серьезных трудностей. Будь по-настоящему счастлива и знай, что ты заслуживаешь
+                        всего самого прекрасного в этом мире. <br><br>
+                        С твоим днем!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="final-banner">HAPPY BIRTHDAY MY SISTER</div>
+
+    <div id="yt-player"></div>
+
+    <script>
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        var player;
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('yt-player', {
+                height: '0',
+                width: '0',
+                videoId: 'nAw2ooeubSQ',
+                playerVars: { 'autoplay': 0, 'controls': 0, 'showinfo': 0, 'rel': 0, 'origin': window.location.origin },
+                events: { 'onReady': onPlayerReady }
+            });
+        }
+
+        function onPlayerReady(event) { }
+
+        let isOpened = false;
+
+        function openEnvelope() {
+            if (isOpened) return;
+            isOpened = true;
+
+            const wrapper = document.getElementById('wrapper');
+
+            wrapper.classList.add('open');
+
+            if (player && player.playVideo) {
+                player.playVideo();
+            }
+
+            // На телефоне люди читают медленнее, оставим 22 секунды
+            setTimeout(() => {
+                const letter = document.getElementById('letter');
+                letter.classList.add('fade-out');
+                wrapper.classList.add('fade-out');
+
+                setTimeout(() => {
+                    letter.style.display = 'none';
+                    wrapper.style.display = 'none';
+                    const final = document.getElementById('final-banner');
+                    final.classList.add('fade-in');
+                    launchConfetti();
+                }, 1500);
+
+            }, 22000);
+        }
+
+        function launchConfetti() {
+            var duration = 15 * 1000;
+            var animationEnd = Date.now() + duration;
+
+            var interval = setInterval(function () {
+                var timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) return clearInterval(interval);
+
+                confetti({
+                    particleCount: 40, // Чуть меньше для производительности телефона
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#ff4d6d', '#ffffff', '#ffd700']
+                });
+            }, 600);
+        }
+    </script>
+</body>
+
+</html>
